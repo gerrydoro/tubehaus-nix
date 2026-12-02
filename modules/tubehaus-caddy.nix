@@ -198,7 +198,10 @@ in
       services.caddy = lib.mkIf cfg.enable {
         enable = true;
         config = caddyfile;
-        # Ensure caddy can read the web files
+      };
+
+      # Ensure caddy can read the web files
+      systemd.services.caddy = lib.mkIf cfg.enable {
         serviceConfig = {
           ReadWritePaths = [ cfg.webPath ];
         };

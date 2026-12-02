@@ -30,12 +30,32 @@
         bgutil = pkgs.callPackage ./packages/bgutil.nix { };
 
         # NixOS modules
+        # Use a function that returns the module, allowing the NixOS module system
+        # to provide config, lib, pkgs, etc. properly
         nixosModules = {
-          tubehaus-server = import ./modules/tubehaus-server.nix {
-            inherit pkgs tubehaus-server bgutil;
-          };
+          tubehaus-server =
+            {
+              config,
+              lib,
+              pkgs,
+              ...
+            }:
+            import ./modules/tubehaus-server.nix {
+              inherit config lib pkgs;
+              tubehaus-server = tubehaus-server;
+              bgutil = bgutil;
+            };
           # Caddy configuration for TubeHaus (uses nixpkgs caddy module)
-          tubehaus-caddy = import ./modules/tubehaus-caddy.nix { inherit pkgs; };
+          tubehaus-caddy =
+            {
+              config,
+              lib,
+              pkgs,
+              ...
+            }:
+            import ./modules/tubehaus-caddy.nix {
+              inherit config lib pkgs;
+            };
         };
 
         # Development shell

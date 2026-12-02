@@ -11,44 +11,46 @@ let
   # Helper to create systemd service environment variables from module options
   mkEnvVars =
     cfg:
-    lib.optionalAttrs (cfg.enable) {
-      HT_BIND = cfg.bind;
-      HT_PORT = toString cfg.port;
-      HT_STATE = cfg.stateDir;
-      HT_PUBLIC_URL = lib.mkIf (cfg.publicUrl != "") cfg.publicUrl;
-      HT_YT_PROXY = lib.mkIf (cfg.warp.enable) cfg.warp.proxyAddress;
-      HT_WARP_ROTATE = lib.mkIf (cfg.warp.enable) (if cfg.warp.rotate then "1" else "0");
-      HT_YTDLP = "${pkgs.yt-dlp}/bin/yt-dlp";
-      HT_WHISPER_BIN = "${pkgs.whisper-cpp}/bin/whisper-cli";
-      HT_WHISPER_MODEL = "${pkgs.whisper-cpp}/share/whisper-cpp/ggml-base-q5_1.bin";
-      HT_DOWNLOAD_DIR = cfg.downloadDir;
-      HT_SABR = cfg.sabr.mode;
-      HT_SABR_PORT = toString cfg.sabr.port;
-      HT_LIBRETRANSLATE = lib.mkIf (cfg.libreTranslateUrl != "") cfg.libreTranslateUrl;
-      HT_PUBLIC_PROXIES = toString cfg.publicProxies;
-      HT_MAX_BODY_MB = toString cfg.maxBodyMb;
-      HT_MAX_CONNECTIONS = toString cfg.maxConnections;
-      HT_ADMIN_TOKEN = lib.mkIf (cfg.adminToken != "") cfg.adminToken;
-      HT_VID_PREFETCH = toString cfg.videoPrefetch;
-      # Settings page options (can be overridden in .env)
-      HT_PUBLIC_MODE = lib.mkIf (cfg.publicMode != null) (if cfg.publicMode then "1" else "0");
-      HT_ACCOUNTS = lib.mkIf (cfg.accounts != null) (if cfg.accounts then "1" else "0");
-      HT_MAX_ACCOUNTS = lib.mkIf (cfg.maxAccounts != null) (toString cfg.maxAccounts);
-      HT_GUESTS = lib.mkIf (cfg.guests != null) (if cfg.guests then "1" else "0");
-      HT_SAVED_MAX_GB = lib.mkIf (cfg.savedMaxGb != null) (toString cfg.savedMaxGb);
-      HT_MAX_VIEWERS = lib.mkIf (cfg.maxViewers != null) (toString cfg.maxViewers);
-      HT_MAX_HEIGHT = lib.mkIf (cfg.maxHeight != null) (toString cfg.maxHeight);
-      HT_RATE_PER_MIN = lib.mkIf (cfg.ratePerMin != null) (toString cfg.ratePerMin);
-      HT_NAME = lib.mkIf (cfg.name != "") cfg.name;
-      HT_LINKS = lib.mkIf (cfg.links != "") cfg.links;
-      HT_SUB_LANG = lib.mkIf (cfg.subLang != "") cfg.subLang;
-      HT_WHISPER_LANG = lib.mkIf (cfg.whisperLang != "") cfg.whisperLang;
-      HT_OIDC_ISSUER = lib.mkIf (cfg.oidc.issuer != "") cfg.oidc.issuer;
-      HT_OIDC_CLIENT_ID = lib.mkIf (cfg.oidc.clientId != "") cfg.oidc.clientId;
-      HT_OIDC_CLIENT_SECRET = lib.mkIf (cfg.oidc.clientSecret != "") cfg.oidc.clientSecret;
-      HT_OIDC_NAME = lib.mkIf (cfg.oidc.name != "") cfg.oidc.name;
-      HT_OIDC_ONLY = lib.mkIf (cfg.oidc.only != null) (if cfg.oidc.only then "1" else "0");
-    };
+    lib.filterAttrs (k: v: v != null) (
+      lib.optionalAttrs (cfg.enable) {
+        HT_BIND = cfg.bind;
+        HT_PORT = toString cfg.port;
+        HT_STATE = cfg.stateDir;
+        HT_PUBLIC_URL = if cfg.publicUrl != "" then cfg.publicUrl else null;
+        HT_YT_PROXY = if cfg.warp.enable then cfg.warp.proxyAddress else null;
+        HT_WARP_ROTATE = if cfg.warp.enable then (if cfg.warp.rotate then "1" else "0") else null;
+        HT_YTDLP = "${pkgs.yt-dlp}/bin/yt-dlp";
+        HT_WHISPER_BIN = "${pkgs.whisper-cpp}/bin/whisper-cli";
+        HT_WHISPER_MODEL = "${pkgs.whisper-cpp}/share/whisper-cpp/ggml-base-q5_1.bin";
+        HT_DOWNLOAD_DIR = cfg.downloadDir;
+        HT_SABR = cfg.sabr.mode;
+        HT_SABR_PORT = toString cfg.sabr.port;
+        HT_LIBRETRANSLATE = if cfg.libreTranslateUrl != "" then cfg.libreTranslateUrl else null;
+        HT_PUBLIC_PROXIES = toString cfg.publicProxies;
+        HT_MAX_BODY_MB = toString cfg.maxBodyMb;
+        HT_MAX_CONNECTIONS = toString cfg.maxConnections;
+        HT_ADMIN_TOKEN = if cfg.adminToken != "" then cfg.adminToken else null;
+        HT_VID_PREFETCH = toString cfg.videoPrefetch;
+        # Settings page options (can be overridden in .env)
+        HT_PUBLIC_MODE = if cfg.publicMode != null then (if cfg.publicMode then "1" else "0") else null;
+        HT_ACCOUNTS = if cfg.accounts != null then (if cfg.accounts then "1" else "0") else null;
+        HT_MAX_ACCOUNTS = if cfg.maxAccounts != null then toString cfg.maxAccounts else null;
+        HT_GUESTS = if cfg.guests != null then (if cfg.guests then "1" else "0") else null;
+        HT_SAVED_MAX_GB = if cfg.savedMaxGb != null then toString cfg.savedMaxGb else null;
+        HT_MAX_VIEWERS = if cfg.maxViewers != null then toString cfg.maxViewers else null;
+        HT_MAX_HEIGHT = if cfg.maxHeight != null then toString cfg.maxHeight else null;
+        HT_RATE_PER_MIN = if cfg.ratePerMin != null then toString cfg.ratePerMin else null;
+        HT_NAME = if cfg.name != "" then cfg.name else null;
+        HT_LINKS = if cfg.links != "" then cfg.links else null;
+        HT_SUB_LANG = if cfg.subLang != "" then cfg.subLang else null;
+        HT_WHISPER_LANG = if cfg.whisperLang != "" then cfg.whisperLang else null;
+        HT_OIDC_ISSUER = if cfg.oidc.issuer != "" then cfg.oidc.issuer else null;
+        HT_OIDC_CLIENT_ID = if cfg.oidc.clientId != "" then cfg.oidc.clientId else null;
+        HT_OIDC_CLIENT_SECRET = if cfg.oidc.clientSecret != "" then cfg.oidc.clientSecret else null;
+        HT_OIDC_NAME = if cfg.oidc.name != "" then cfg.oidc.name else null;
+        HT_OIDC_ONLY = if cfg.oidc.only != null then (if cfg.oidc.only then "1" else "0") else null;
+      }
+    );
 
 in
 {
