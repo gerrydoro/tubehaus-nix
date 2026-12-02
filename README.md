@@ -295,6 +295,56 @@ Pick one of the two for a server, not both. Ports, volumes, updates and moving a
 </details>
 
 <details>
+<summary><b>With NixOS (native, no Docker)</b></summary>
+
+TubeHaus is available as a NixOS module with a native package (no containers needed):
+
+```sh
+# Add to your flake.nix inputs:
+tubehaus = {
+  url = "git+file:///path/to/tubehaus-nix";  # or github:biolend83/tubehaus-nix
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+
+# In your NixOS configuration:
+{ config, pkgs, ... }:
+{
+  imports = [
+    inputs.tubehaus.nixosModules.tubehaus-server
+    inputs.tubehaus.nixosModules.tubehaus-caddy
+  ];
+
+  services.tubehaus = {
+    enable = true;
+    publicUrl = "https://tube.example.com";  # or https://tubehaus.lan.mydomain
+    warp.enable = false;  # not needed on home LAN
+    accounts = true;      # per-user accounts
+    maxAccounts = 4;
+  };
+
+  services.tubehaus.caddy = {
+    enable = true;
+    site = "tube.example.com";  # or "tubehaus.lan.mydomain, tubehaus.lan.mydomain2"
+    auth = "accounts";
+    upstream = "127.0.0.1:3010";
+  };
+}
+```
+
+Key features of the NixOS module:
+- **Native build**: server, yt-dlp, deno, whisper.cpp, ffmpeg, WARP built from source
+- **systemd integration**: proper service with DynamicUser, StateDirectory, hardening
+- **Caddy module**: generates Caddyfile with auth (accounts/basic/auto), TLS, and reverse proxy
+- **Service registry compatible**: works with dashboard/service registry patterns
+- **WARP optional**: enable for cloud/VPS, disable for home LAN
+- **bgutil**: runs via podman (Docker image) for live stream PO tokens
+- **Config via module options**: all settings declarative, no .env needed
+
+For LAN-only setups, use `site = ":80"` with `httpBind = "8080"` and `warp.enable = false`.
+
+</details>
+
+<details>
 <summary><b>Building the image yourself</b></summary>
 
 `docker compose up -d --build` builds the TubeHaus image from your clone (for example after changing the code). The first build takes a few minutes because of whisper.cpp.

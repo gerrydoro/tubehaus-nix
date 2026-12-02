@@ -3,6 +3,52 @@
 Files for app stores and package managers. Most are rewritten on each release by
 [`scripts/packaging.mjs`](../scripts/packaging.mjs) (desktop apps) or by hand (self-hosting stores).
 
+## NixOS
+
+A native NixOS module is available in the `tubehaus-nix` flake (separate repository):
+
+```sh
+# flake.nix input
+tubehaus = {
+  url = "github:biolend83/tubehaus-nix";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+
+# NixOS configuration
+{ config, pkgs, ... }:
+{
+  imports = [
+    inputs.tubehaus.nixosModules.tubehaus-server
+    inputs.tubehaus.nixosModules.tubehaus-caddy
+  ];
+
+  services.tubehaus = {
+    enable = true;
+    publicUrl = "https://tube.example.com";
+    warp.enable = false;
+    accounts = true;
+    maxAccounts = 4;
+  };
+
+  services.tubehaus.caddy = {
+    enable = true;
+    site = "tube.example.com";
+    auth = "accounts";
+    upstream = "127.0.0.1:3010";
+  };
+}
+```
+
+Features:
+- **Native package**: builds server, yt-dlp, deno, whisper.cpp, ffmpeg, WARP from source
+- **systemd**: proper service with DynamicUser, StateDirectory, hardening
+- **Caddy**: generates Caddyfile with auth (accounts/basic/auto), TLS, reverse proxy
+- **Declarative config**: all settings via module options, no .env needed
+- **WARP optional**: enable for cloud/VPS, disable for home LAN
+- **bgutil**: runs via podman (Docker image) for live stream PO tokens
+
+The same package is also installable via `nix shell .#tubehaus-server` or `nix run .#tubehaus-server -- --doctor`.
+
 ## The desktop and phone apps
 
 | Folder | Store |
